@@ -52,6 +52,7 @@ class LFM3Config:
     def num_layers(self) -> int:
         return len(self.layer_types)
 
+    # Verification of some properties post initialization
     def __post_init__(self):
         self.layer_types = tuple(self.layer_types)
 
