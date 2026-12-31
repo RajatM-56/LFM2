@@ -7,12 +7,12 @@ class LFM3Config:
     # Dimension of the size of tokens when stretched inside the model
     intermediate_size: int = 2816  
 
-    layer_types: tuple[str, ...] = (  # Define all the layers in the architectures
-        "conv",
-        "conv",
-        "swa",
-        "global",
-    ) * 6
+    layer_types: tuple[str, ...] = (
+        ("conv", "conv")
+        + ("global", "conv", "swa", "conv") * 5
+        + ("global", "conv")
+    )
+
     conv_kernel_size: int = 7  # Size of each kernel
     num_attn_heads: int = 16  # No. of attention heads per attention block
 
@@ -22,7 +22,10 @@ class LFM3Config:
     max_position_embed: int = 32768  # Maximum position RoPE will precoumpute sin/cos for
     initializer_range: float = 0.02  # Sets the standard deviation for the normal distribution
     rms_norm_eps: float = 1e-6  # Standard RMS norm epsilon so that no divide by 0 happens
-    rope_theta: float = 10_000.0  # Standard RoPE base frequency
+    swa_rope_theta: float = 10_000.0  # Standard RoPE base frequency for SWA
+    global_rope_theta: float = 1_000_000.0  # Standard RoPE base frequency for Global
+
+    use_sandwich_norm: bool = True  # Apply RMSNorm both before and after layers
 
     # Forces input and output embedding layer to have the same weight
     tie_word_embed: bool = True
@@ -59,3 +62,5 @@ class LFM3Config:
         assert self.hidden_size % self.num_attn_heads == 0
         assert self.swa_window_size >= 1
         assert self.num_attn_heads % self.num_key_value_heads == 0
+
+        assert all(layer in {"conv", "swa", "global"} for layer in self.layer_types)
